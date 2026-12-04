@@ -4,6 +4,8 @@ Commands
   skin      GLB character -> MJCF robot scene with the character as a skin
   inspect   print a GLB's skeleton and how its bones map to canonical names
   demo      run the G1 routine on a converted scene: viewer, render or headless
+  walk      walk the G1 (or a skinned character) on velocity commands with a
+            pretrained policy: keyboard, gamepad, script, random, waypoints
   testrig   write the synthetic Mixamo/meshyrig-named test character
 """
 
@@ -88,6 +90,12 @@ def _cmd_demo(a) -> int:
     return demo.run(a)
 
 
+def _cmd_walk(a) -> int:
+    from . import walk
+
+    return walk.run(a)
+
+
 def _cmd_testrig(a) -> int:
     from .testrig import make_test_rig
 
@@ -117,6 +125,12 @@ def main(argv=None) -> int:
     d = sub.add_parser("demo", help="G1 stand + scripted routine on a converted scene (viewer, render or headless)")
     add_demo_arguments(d)
     d.set_defaults(func=_cmd_demo)
+
+    w = sub.add_parser("walk", help="walk the G1 on velocity commands (keyboard, gamepad, script, random, waypoints)")
+    from .walk_args import add_walk_arguments
+
+    add_walk_arguments(w)
+    w.set_defaults(func=_cmd_walk)
 
     t = sub.add_parser("testrig", help="write the synthetic test character")
     t.add_argument("out")

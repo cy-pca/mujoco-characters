@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mjchar"
-version = "0.1.0"
-description = "Rigged humanoid characters (Meshy.ai and other GLBs) as skins and bodies in MuJoCo"
+version = "0.2.0"
+description = "Rigged humanoid characters (Meshy.ai and other GLBs) as skins and bodies in MuJoCo, walking on velocity commands"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
@@ -19,3 +19,6 @@ mjchar = "mjchar.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+mjchar = ["policies/*.npz", "policies/README.md", "policies/LICENSE.*"]
