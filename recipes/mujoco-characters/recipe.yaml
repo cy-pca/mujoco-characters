@@ -1,21 +1,24 @@
 schema_version: 1
 recipe:
   name: mujoco-characters
-  upstream_version: "0.1.0"
+  upstream_version: "0.2.0"
   cvc_revision: 1
   maintainer: "CyberPC Angel"
   maintainer_email: "info@cvcpkg.org"
   maintainer_url: "https://cyberpcangel.com"
   homepage: https://github.com/cy-pca/mujoco-characters
-  license: MIT
+  license: "MIT AND BSD-3-Clause AND Apache-2.0"
   tags: [python, robotics, simulation, mujoco, animation, tools]
   description: >-
     mjchar puts a rigged humanoid character (a Meshy.ai export or any skinned humanoid GLB) on a
     MuJoCo robot as a deforming skin. `mjchar skin character.glb -o out/` maps the character's
     bones to the Unitree G1 from mujoco-menagerie, poses the robot like the character, fits the
-    mesh to the robot's joints and writes a self-contained MJCF scene. `mjchar demo` runs the G1
-    through a scripted routine in the MuJoCo viewer or renders it to MP4 and GIF (MP4 needs
-    ffmpeg-cli). A Python 3.12 package with the bin/mjchar launcher.
+    mesh to the robot's joints and writes a self-contained MJCF scene. `mjchar walk` walks the G1
+    (or a skinned character) on velocity commands from the keyboard, a gamepad, a script, random
+    commands or waypoints, with pretrained walking policies (Unitree's unitree_rl_gym and
+    unitree_rl_lab, Google DeepMind's MuJoCo Playground) evaluated in numpy. `mjchar demo` runs a
+    scripted routine. Both run in the MuJoCo viewer or render MP4 (needs ffmpeg-cli) and GIF.
+    A Python 3.12 package with the bin/mjchar launcher.
 
 # The package is pure Python, so one noarch bundle serves Linux, macOS and the BSDs
 # (lib/python3.12/site-packages) and a second one serves Windows, whose CPython keeps

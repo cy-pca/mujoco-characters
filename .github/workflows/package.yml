@@ -76,6 +76,9 @@ jobs:
           ../fresh/bin/mjchar skin t.glb -o g1
           ../fresh/bin/mjchar demo g1/unitree_g1_t.xml | tee stats.json
           grep -q '"fell": false' stats.json
+          # the character walks the one-minute command tour on the bundled policy without falling
+          ../fresh/bin/mjchar walk g1/unitree_g1_t.xml --script tour --headless | tee walk.json
+          grep -q '"falls": 0,' walk.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -135,6 +138,8 @@ jobs:
           cmd //c "$M" skin t.glb -o g1
           cmd //c "$M" demo g1/unitree_g1_t.xml | tee stats.json
           grep -q '"fell": false' stats.json
+          cmd //c "$M" walk g1/unitree_g1_t.xml --script tour --headless | tee walk.json
+          grep -q '"falls": 0,' walk.json
 
       - uses: actions/upload-artifact@v4
         with:

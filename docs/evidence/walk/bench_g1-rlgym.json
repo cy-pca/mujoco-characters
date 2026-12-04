@@ -1,0 +1,658 @@
+{
+ "policy": "g1-rlgym",
+ "correct": true,
+ "scene": "mujoco-menagerie/unitree_g1/scene.xml",
+ "mujoco": "4.0.0",
+ "tracking": [
+  {
+   "command": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "target": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "measured": [
+    -0.003,
+    -0.002,
+    0.011
+   ],
+   "error": [
+    -0.003,
+    -0.002,
+    0.011
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "target": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "measured": [
+    0.503,
+    -0.002,
+    0.007
+   ],
+   "error": [
+    0.003,
+    -0.002,
+    0.007
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "target": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "measured": [
+    1.023,
+    0.019,
+    -0.01
+   ],
+   "error": [
+    0.023,
+    0.019,
+    -0.01
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "target": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "measured": [
+    -0.504,
+    -0.006,
+    0.011
+   ],
+   "error": [
+    -0.004,
+    -0.006,
+    0.011
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.0,
+    0.3,
+    0.0
+   ],
+   "target": [
+    0.0,
+    0.3,
+    0.0
+   ],
+   "measured": [
+    -0.002,
+    0.302,
+    0.008
+   ],
+   "error": [
+    -0.002,
+    0.002,
+    0.008
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.0,
+    -0.3,
+    0.0
+   ],
+   "target": [
+    0.0,
+    -0.3,
+    0.0
+   ],
+   "measured": [
+    -0.001,
+    -0.298,
+    0.007
+   ],
+   "error": [
+    -0.001,
+    0.002,
+    0.007
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "target": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "measured": [
+    -0.002,
+    -0.002,
+    0.511
+   ],
+   "error": [
+    -0.002,
+    -0.002,
+    0.011
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "target": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "measured": [
+    -0.015,
+    -0.003,
+    -0.489
+   ],
+   "error": [
+    -0.015,
+    -0.003,
+    0.011
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "target": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "measured": [
+    -0.003,
+    -0.002,
+    1.014
+   ],
+   "error": [
+    -0.003,
+    -0.002,
+    0.014
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "target": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "measured": [
+    0.483,
+    -0.004,
+    0.508
+   ],
+   "error": [
+    -0.017,
+    -0.004,
+    0.008
+   ],
+   "fell_at": null
+  },
+  {
+   "command": [
+    0.8,
+    0.2,
+    -0.4
+   ],
+   "target": [
+    0.8,
+    0.2,
+    -0.4
+   ],
+   "measured": [
+    0.789,
+    0.196,
+    -0.402
+   ],
+   "error": [
+    -0.011,
+    -0.004,
+    -0.002
+   ],
+   "fell_at": null
+  }
+ ],
+ "random": {
+  "minutes": 10.0,
+  "seed": 0,
+  "commands": 200,
+  "falls": 0,
+  "falls_per_minute": 0.0,
+  "fall_times_s": [],
+  "rms_error": [
+   0.175,
+   0.092,
+   0.074
+  ],
+  "mean_abs_error": [
+   0.116,
+   0.069,
+   0.054
+  ],
+  "rms_error_instantaneous": [
+   0.173,
+   0.127,
+   1.192
+  ],
+  "distance_m": 320.2
+ },
+ "push": [
+  {
+   "kind": "kick",
+   "unit": "m/s",
+   "command": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_mass_kg": 33.34,
+   "directions": 8,
+   "duration_s": null,
+   "survived": {
+    "0.25": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "0.5": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "0.75": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "1.0": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "1.25": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     false,
+     true
+    ],
+    "1.5": [
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "2.0": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false
+    ]
+   },
+   "max_all_directions": 1.0,
+   "any_direction": [
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+   ]
+  },
+  {
+   "kind": "kick",
+   "unit": "m/s",
+   "command": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "robot_mass_kg": 33.34,
+   "directions": 8,
+   "duration_s": null,
+   "survived": {
+    "0.25": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "0.5": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "0.75": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "1.0": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "1.25": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true
+    ],
+    "1.5": [
+     false,
+     true,
+     false,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "2.0": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false
+    ]
+   },
+   "max_all_directions": 1.0,
+   "any_direction": [
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+   ]
+  },
+  {
+   "kind": "torso",
+   "unit": "N s",
+   "command": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_mass_kg": 33.34,
+   "directions": 8,
+   "duration_s": 0.1,
+   "survived": {
+    "10": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "20": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "30": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false
+    ],
+    "40": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "50": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "60": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "80": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "max_all_directions": 10,
+   "any_direction": [
+    10,
+    20,
+    30,
+    40
+   ]
+  },
+  {
+   "kind": "torso",
+   "unit": "N s",
+   "command": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "robot_mass_kg": 33.34,
+   "directions": 8,
+   "duration_s": 0.1,
+   "survived": {
+    "10": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "20": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "30": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     false
+    ],
+    "40": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "50": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "60": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "80": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "max_all_directions": 10,
+   "any_direction": [
+    10,
+    20,
+    30,
+    40
+   ]
+  }
+ ],
+ "wall_seconds": 92.1
+}
