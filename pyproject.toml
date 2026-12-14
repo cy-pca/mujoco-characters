@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mjchar"
-version = "0.2.0"
+version = "0.3.0"
 description = "Rigged humanoid characters (Meshy.ai and other GLBs) as skins and bodies in MuJoCo, walking on velocity commands"
 readme = "README.md"
 license = {text = "MIT"}

@@ -48,7 +48,14 @@ prints whether the robot stayed up.
 `$MUJOCO_MENAGERIE`. The output folder is self-contained: the XML (the full G1
 scene with the skin added through `mujoco.MjSpec`), the G1 meshes copied from
 Menagerie with its BSD-3 licence, the character texture as PNG, and a `.json`
-sidecar with the conversion report and the reference pose.
+sidecar with the conversion report and the reference pose. It also writes the
+skin as MuJoCo's SKN file (`<robot>_<name>.skn`), which a program without
+MuJoCo can read and pose on the robot's bodies.
+
+The package ships one ready-made skin in `share/mujoco-characters/skins/`:
+`g1_mannequin.skn` and its texture `g1_mannequin.png`, the test rig bound to
+the G1 (`skins/README.md`). libcvc draws an Ariadne `humanoid@1` avatar with it
+when its archetype names it.
 
 In the viewer the robot's visual geoms (group 2) start hidden. Press `2` to
 show the robot under the skin. `--show-robot` starts with it visible.
@@ -329,6 +336,8 @@ src/mjchar/walk.py      `mjchar walk`: viewer, headless, render
 src/mjchar/walkbench.py `mjchar walk --bench`: tracking, falls under random commands, pushes
 src/mjchar/policies/    the converted policy weights (.npz), their sources and licences
 tools/import_policies.py  upstream checkpoints (ONNX, TorchScript) -> .npz, without torch
+tools/make_skins.py     writes skins/ (--check: does it match what the code writes now)
+skins/                  ready-made skins (SKN + texture), installed to share/mujoco-characters/skins/
 examples/demo_g1.py     the same demo as a script
 tests/                  unit and integration tests
 recipes/                cvcpkg recipe (noarch and Windows bundles)

@@ -84,6 +84,11 @@ DOC="${CVC_INSTALL_DIR}/share/doc/mujoco-characters"
 mkdir -p "${SHARE}/examples" "${DOC}"
 cp "${CVC_SOURCE_DIR}/examples/demo_g1.py" "${SHARE}/examples/"
 cp "${CVC_SOURCE_DIR}/README.md" "${CVC_SOURCE_DIR}/LICENSE" "${DOC}/"
+# Ready-made skins (skins/, written by tools/make_skins.py): MuJoCo SKN files bound to the G1, their
+# textures and the G1's licence, which a program finds by name in share/mujoco-characters/skins/.
+mkdir -p "${SHARE}/skins"
+cp "${CVC_SOURCE_DIR}"/skins/*.skn "${CVC_SOURCE_DIR}"/skins/*.png "${CVC_SOURCE_DIR}/skins/README.md" \
+   "${CVC_SOURCE_DIR}/skins/LICENSE.unitree_g1" "${SHARE}/skins/"
 
 # The package and its bone tables import without the runtime dependencies.
 PYTHONPATH="$(native "${SITE}")" "${PY}" -c \

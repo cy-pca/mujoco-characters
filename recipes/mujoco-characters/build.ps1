@@ -77,6 +77,12 @@ $doc = Join-Path $env:CVC_INSTALL_DIR 'share\doc\mujoco-characters'
 New-Item -ItemType Directory -Force -Path (Join-Path $share 'examples'), $doc | Out-Null
 Copy-Item (Join-Path $env:CVC_SOURCE_DIR 'examples\demo_g1.py') (Join-Path $share 'examples')
 Copy-Item (Join-Path $env:CVC_SOURCE_DIR 'README.md'), (Join-Path $env:CVC_SOURCE_DIR 'LICENSE') $doc
+# Ready-made skins (skins\, written by tools\make_skins.py): MuJoCo SKN files bound to the G1, their
+# textures and the G1's licence, which a program finds by name in share\mujoco-characters\skins\.
+$skins = Join-Path $share 'skins'
+New-Item -ItemType Directory -Force -Path $skins | Out-Null
+$skinsSrc = Join-Path $env:CVC_SOURCE_DIR 'skins'
+Copy-Item (Join-Path $skinsSrc '*.skn'), (Join-Path $skinsSrc '*.png'), (Join-Path $skinsSrc 'README.md'), (Join-Path $skinsSrc 'LICENSE.unitree_g1') $skins
 
 # The package and its bone tables import without the runtime dependencies.
 $env:PYTHONPATH = Join-Path $env:CVC_INSTALL_DIR 'Lib\site-packages'
