@@ -155,6 +155,38 @@ class G1Skin(unittest.TestCase):
         self.assertGreater(v[:, 2].max(), 1.15)
         self.assertGreater(v[:, 2].min(), -0.03)  # feet not sunk into the floor
 
+    def test_skn_file_is_the_same_skin(self):
+        # The SKN written beside the scene, loaded by MuJoCo in place of the inline skin.
+        import re
+
+        skn = self.xml.with_suffix(".skn")
+        self.assertTrue(skn.exists())
+        text = self.xml.read_text(encoding="utf-8")
+        m = re.search(r"<skin\b[^>]*?>.*?</skin>", text, re.S)
+        self.assertIsNotNone(m)
+        head = re.match(r"<skin\b[^>]*?>", m.group(0)).group(0)
+        name = re.search(r'name="([^"]+)"', head).group(1)
+        material = re.search(r'material="([^"]+)"', head).group(1)
+        # MuJoCo looks for skin files in the meshdir (assets/), like meshes
+        ref = f"../{skn.name}"
+        swapped = text[: m.start()] + f'<skin name="{name}" file="{ref}" material="{material}"/>' + text[m.end() :]
+        alt = self.xml.with_name(self.xml.stem + "_skn.xml")
+        alt.write_text(swapped, encoding="utf-8")
+        a = mujoco.MjModel.from_xml_path(str(alt))
+        b = self.model
+        self.assertEqual(a.nskin, 1)
+        # The SKN keeps float32 exactly; the inline skin went through the XML's six digits.
+        bd = self.binding
+        np.testing.assert_array_equal(a.skin_vert, bd.vertices.astype(np.float32))
+        np.testing.assert_array_equal(a.skin_bonebindpos, bd.bindpos.astype(np.float32))
+        np.testing.assert_array_equal(a.skin_bonebindquat, bd.bindquat.astype(np.float32))
+        # (MuJoCo scales each vertex's weights to sum to 1 as it loads: an ulp here and there)
+        np.testing.assert_allclose(a.skin_bonevertweight, np.concatenate(bd.vertweight), atol=1e-6)
+        for field in ("skin_face", "skin_bonevertid", "skin_bonebodyid", "skin_vertnum", "skin_bonenum"):
+            np.testing.assert_array_equal(getattr(a, field), getattr(b, field), field)
+        for field in ("skin_vert", "skin_texcoord", "skin_bonebindpos", "skin_bonebindquat", "skin_bonevertweight"):
+            np.testing.assert_allclose(getattr(a, field), getattr(b, field), atol=1e-5, err_msg=field)
+
     def test_ik_matches_t_pose(self):
         arm = [r for r in self.report if r.startswith("IK left_shoulder")][0]
         self.assertLess(float(arm.split()[-2]), 2.0)
