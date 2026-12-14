@@ -126,7 +126,8 @@ jobs:
           cvcpkg install python312 numpy-cp312 mujoco-core-cp312 mujoco-menagerie pillow-cp312 glfw-cp312 pyopengl-cp312 --prefix fresh
           for a in dist/mujoco-characters-*; do
             case "$a" in
-              *.zip) unzip -q -o "$a" -d fresh ;;
+              # the runner's Git Bash has no unzip: the prefix's own Python unpacks it
+              *.zip) fresh/python.exe -m zipfile -e "$a" fresh ;;
               *.tar.zst) tar --zstd -xf "$a" -C fresh ;;
               *) tar -xf "$a" -C fresh ;;
             esac
@@ -136,6 +137,7 @@ jobs:
           cmd //c "$M" testrig t.glb --template meshyrig --pose A
           cmd //c "$M" inspect t.glb | tail -4
           cmd //c "$M" skin t.glb -o g1
+          test -s g1/unitree_g1_t.skn
           cmd //c "$M" demo g1/unitree_g1_t.xml | tee stats.json
           grep -q '"fell": false' stats.json
           cmd //c "$M" walk g1/unitree_g1_t.xml --script tour --headless | tee walk.json
