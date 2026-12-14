@@ -70,6 +70,9 @@ jobs:
               *) tar -xf "$a" -C fresh ;;
             esac
           done
+          # the ready-made skin and its texture, where libcvc's find_avatar_skin looks
+          test -s fresh/share/mujoco-characters/skins/g1_mannequin.skn
+          test -s fresh/share/mujoco-characters/skins/g1_mannequin.png
           mkdir run && cd run
           ../fresh/bin/mjchar testrig t.glb --template meshyrig --pose A
           ../fresh/bin/mjchar inspect t.glb | tail -4
@@ -132,6 +135,8 @@ jobs:
               *) tar -xf "$a" -C fresh ;;
             esac
           done
+          test -s fresh/share/mujoco-characters/skins/g1_mannequin.skn
+          test -s fresh/share/mujoco-characters/skins/g1_mannequin.png
           mkdir run && cd run
           M="$(cygpath -w ../fresh/bin/mjchar.cmd)"
           cmd //c "$M" testrig t.glb --template meshyrig --pose A

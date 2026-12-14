@@ -1,7 +1,7 @@
 schema_version: 1
 recipe:
   name: mujoco-characters
-  upstream_version: "0.2.0"
+  upstream_version: "0.3.0"
   cvc_revision: 1
   maintainer: "CyberPC Angel"
   maintainer_email: "info@cvcpkg.org"
