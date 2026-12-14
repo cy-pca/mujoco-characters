@@ -67,6 +67,40 @@ def add_skin(spec: mujoco.MjSpec, binding: retarget.SkinBinding, name: str, text
     sk.vertweight = [w.tolist() for w in binding.vertweight]
 
 
+def write_skn(binding: retarget.SkinBinding, path: str | Path, texcoords: bool = True) -> Path:
+    """The skin as MuJoCo's binary SKN file (MJCF ``<skin file=...>``), which MuJoCo loads as the
+    same skin and which a program without MuJoCo can read: int32 vertex, texcoord, face and bone
+    counts; float32 vertices (3 each), texcoords (2 each); int32 faces (3 each); then each bone's
+    body name (40 bytes, NUL padded), float32 bind position (3) and quaternion (4, wxyz), int32
+    vertex count, int32 vertex ids and float32 weights.  Little-endian.  The vertices are the
+    character at the bind (reference) pose, in the robot's world frame, as are the bind poses."""
+    path = Path(path)
+    v = np.ascontiguousarray(binding.vertices, dtype="<f4")
+    f = np.ascontiguousarray(binding.faces, dtype="<i4")
+    t = None
+    if texcoords and binding.texcoords is not None:
+        t = np.ascontiguousarray(binding.texcoords, dtype="<f4")
+    out = io.BytesIO()
+    out.write(np.array([len(v), 0 if t is None else len(t), len(f), len(binding.bodies)], dtype="<i4").tobytes())
+    out.write(v.tobytes())
+    if t is not None:
+        out.write(t.tobytes())
+    out.write(f.tobytes())
+    for k, body in enumerate(binding.bodies):
+        name = body.encode("ascii")
+        if len(name) >= 40:
+            raise ValueError(f"body name too long for SKN: {body}")
+        out.write(name.ljust(40, b"\0"))
+        out.write(np.asarray(binding.bindpos[k], dtype="<f4").tobytes())
+        out.write(np.asarray(binding.bindquat[k], dtype="<f4").tobytes())
+        ids = np.asarray(binding.vertid[k], dtype="<i4")
+        out.write(np.array([len(ids)], dtype="<i4").tobytes())
+        out.write(ids.tobytes())
+        out.write(np.asarray(binding.vertweight[k], dtype="<f4").tobytes())
+    path.write_bytes(out.getvalue())
+    return path
+
+
 def convert(
     glb: str | Path,
     out_dir: str | Path,
@@ -124,6 +158,9 @@ def convert(
 
     xml_path = out_dir / f"{robot.name}_{ch.name}.xml"
     xml_path.write_text(spec.to_xml(), encoding="utf-8")
+    # The skin alone, for a program that draws it on the robot's bodies without MuJoCo (libcvc's
+    # room view): MuJoCo's SKN, with the texture beside it.
+    skn_path = write_skn(binding, out_dir / f"{robot.name}_{ch.name}.skn", texcoords=tex_file is not None)
     # validate the written file the way users will load it
     m2 = mujoco.MjModel.from_xml_path(str(xml_path))
     if m2.nskin != 1:
@@ -133,6 +170,8 @@ def convert(
         "character": ch.name,
         "source": str(Path(glb).name),
         "skin": skin_name,
+        "skn": skn_path.name,
+        "texture": tex_file,
         "qpos_ref": q_ref.tolist(),
         "hide_geom_groups": list(robot.hide_geom_groups),
         "stand_key": robot.stand_key,
