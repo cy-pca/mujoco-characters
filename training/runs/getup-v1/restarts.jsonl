@@ -1,0 +1,3 @@
+{"iteration": 250, "checkpoint": "runs/getup-v1/ckpt_250.pt", "lost": 0, "when": "2026-12-27T11:49:44Z"}
+{"iteration": 350, "checkpoint": "runs/getup-v1/ckpt_350.pt", "lost": 2, "when": "2026-12-27T12:07:58Z"}
+{"iteration": 700, "checkpoint": "runs/getup-v1/ckpt_700.pt", "lost": 3, "when": "2026-12-27T12:56:06Z"}

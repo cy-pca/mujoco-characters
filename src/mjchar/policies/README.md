@@ -2,8 +2,8 @@
 
 `mjchar walk` (and `mjchar.locomotion.Walker`) evaluates these with numpy alone.
 Each `.npz` holds only float32 arrays and loads with
-`numpy.load(path, allow_pickle=False)`. They were converted from the upstream
-checkpoints by `tools/import_policies.py`, which reads ONNX with a small
+`numpy.load(path, allow_pickle=False)`. The first three were converted from
+upstream checkpoints by `tools/import_policies.py`, which reads ONNX with a small
 protobuf reader and TorchScript with a restricted unpickler, so neither the
 conversion nor mjchar needs torch or onnxruntime. The weights are unchanged:
 the conversion transposes matrices to (in, out) and adds the LSTM's two bias
@@ -15,6 +15,15 @@ vectors together.
 | `g1_rllab.npz` | [unitreerobotics/unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) @ `4960b847`, `deploy/robots/g1_29dof/config/policy/velocity/v0/exported/policy.onnx` (sha256 `610c27e4…1406f`) | Apache-2.0, `LICENSE.unitree_rl_lab` |
 | `g1_playground.npz` | [google-deepmind/mujoco_playground](https://github.com/google-deepmind/mujoco_playground) @ `07cd7c56`, `rss2025/mujoco_playground/experimental/sim2sim/onnx/g1_policy.onnx` (sha256 `db2eb258…2a5b`), servo and joint parameters from `rss2025/.../locomotion/g1/xmls/g1_mjx_feetonly.xml` | Apache-2.0, `LICENSE.mujoco_playground` |
 
+The others were trained in this repository by `training/` (see
+`training/README.md`) and written by `python -m g1train.export`:
+
+| file | run | network |
+|---|---|---|
+| `g1_rough.npz` | `rough-v1`, iteration 1200 (sha256 `8ad0431e…27491`) | unitree_rl_gym's layout and inputs, trained on rough and sloped ground |
+| `g1_arms.npz` | `arms-v1`, iteration 350, from `g1_rough.npz` (sha256 `a0e98b32…de662`) | the same, with 18 inputs and 6 outputs more for the arms |
+| `g1_getup.npz` | `getup-v1`, iteration 1700 (sha256 `3f7b2e9b…0a0a7`) | gets up after a fall, from scratch; for libcvc's `g1_getup_policy` (mjchar does not run it) |
+
 Copyright notices: unitree_rl_gym, Copyright (c) 2016-2023 HangZhou YuShu
 TECHNOLOGY CO.,LTD. ("Unitree Robotics"); unitree_rl_lab, Unitree Robotics
 (its licence file carries the Isaac Lab Project Developers' Apache header);
@@ -23,7 +32,7 @@ only (see above).
 
 ## What each policy expects
 
-All three run at 50 Hz (control period 0.02 s) over 2 ms MuJoCo steps, take
+The five walking ones run at 50 Hz (control period 0.02 s) over 2 ms MuJoCo steps, take
 commands `(vx, vy, wz)` in the pelvis heading frame, and output joint position
 targets `default + scale * action` for PD servos. Joint orders below are as
 `mjchar.locomotion` names them; `G1_JOINTS` is Menagerie's (and the Unitree
@@ -72,3 +81,24 @@ SDK's) order: 6 left leg, 6 right leg, waist yaw/roll/pitch, 7 left arm,
 - Trained: MJX on Playground's feet-only G1 MJCF (box feet), commands
   ±1 m/s, ±0.5 m/s, ±1 rad/s. It is the weakest here: about 0.5 falls per
   minute of random commands on the Menagerie G1.
+
+### g1-rough
+
+- Network, observation, action and servos: as g1-rlgym's.
+- Trained: `training/` here, recurrent PPO in MuJoCo Warp on the Menagerie
+  G1 with its battery (35 kg) and Menagerie's force limits, on ground that
+  grows rougher as it learns: slopes to 17 degrees, bumps to ±5 cm, waves
+  to 12 cm, blocks and steps to 10 cm, foot friction 0.3 to 1.25.
+  Commands vx −1.0…1.2, vy ±0.6, wz ±1.2 (a little past the range mjchar
+  allows).
+
+### g1-arms
+
+- Network: LSTM(65→64), Linear(64→32), ELU, Linear(32→18).
+- Observation (65): g1-rough's 47, then the six arm joints' positions −
+  default, velocities ×0.05 and last actions.
+- Action: g1-rough's 12 legs, then left and right shoulder pitch, shoulder
+  roll and elbow, scale 0.25, arm default (0, ±0.1, 1.15).
+- Trained: from g1-rough, with a reward for each shoulder swinging against
+  its hip (0.8 × the hip's swing about its mean) and for the arms staying
+  near their default otherwise.
