@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 # The bundled policies (mjchar.locomotion.POLICIES; a test keeps the two in step).
-POLICY_NAMES = ("g1-rlgym", "g1-rllab", "g1-playground")
+POLICY_NAMES = ("g1-rlgym", "g1-rough", "g1-arms", "g1-rllab", "g1-playground")
 DEFAULT_POLICY = "g1-rlgym"
 
 
@@ -18,7 +18,7 @@ def add_walk_arguments(ap: argparse.ArgumentParser) -> None:
                     help=f"walking policy (default: {DEFAULT_POLICY})")
     cor = ap.add_mutually_exclusive_group()
     cor.add_argument("--correct", dest="correct", action="store_true", default=None,
-                     help="add the tracking-error integrator to the commands (default for g1-rlgym, g1-playground)")
+                     help="add the tracking-error integrator to the commands (default for g1-rlgym, g1-rough, g1-arms, g1-playground)")
     cor.add_argument("--no-correct", dest="correct", action="store_false",
                      help="feed commands to the policy as they are (default for g1-rllab)")
     src = ap.add_mutually_exclusive_group()

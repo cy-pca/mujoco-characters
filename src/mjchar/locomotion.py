@@ -6,12 +6,18 @@ servo gains its policy was trained with, and turns velocity commands
 ``(vx, vy, wz)`` — forward m/s, left m/s, yaw rate rad/s, in the robot's
 heading frame — into joint targets at 50 Hz.
 
-Three pretrained policies are bundled (``src/mjchar/policies/README.md`` has
+Five pretrained policies are bundled (``src/mjchar/policies/README.md`` has
 their sources, licences and conversion):
 
 ``g1-rlgym``
     unitreerobotics/unitree_rl_gym's G1 (Isaac Gym, BSD-3-Clause): a 64-unit
     LSTM driving the 12 leg joints; the waist and arms are held still.
+``g1-rough``
+    g1-rlgym trained on in MuJoCo (this repo's ``training/g1train``) over rough
+    and sloped ground, on the G1 at 35 kg with its battery: the same network,
+    other weights.
+``g1-arms``
+    g1-rough trained on to swing its arms as it walks (shoulders and elbows).
 ``g1-rllab``
     unitreerobotics/unitree_rl_lab's G1-29dof velocity v0 (Isaac Lab,
     Apache-2.0): an MLP driving all 29 joints, trained for yaw rates up to only
@@ -126,6 +132,7 @@ class RlGymG1(Policy):
     """unitree_rl_gym G1 (12 leg joints, LSTM 64 + MLP 32, ELU)."""
 
     name = "g1-rlgym"
+    weights = "g1_rlgym.npz"
     joints = LEG_JOINTS
     action_scale = 0.25
     # Trained on +-1 in each axis; sideways beyond 0.5 m/s and fast backward walking are
@@ -134,7 +141,7 @@ class RlGymG1(Policy):
     period = 0.8  # gait clock
 
     def __init__(self):
-        w = _load("g1_rlgym.npz")
+        w = _load(self.weights)
         self.wi, self.wh, self.b = w["lstm.wi"], w["lstm.wh"], w["lstm.b"]
         self.mlp = [(w["layer0.w"], w["layer0.b"]), (w["layer1.w"], w["layer1.b"])]
         self.nh = self.wh.shape[0]
@@ -169,6 +176,50 @@ class RlGymG1(Policy):
             s.ang_vel_b * 0.25, s.gravity_b, cmd * (2.0, 2.0, 0.25),
             s.q[self.idx] - self.default, s.dq[self.idx] * 0.05, self.last,
             (np.sin(ph), np.cos(ph)),
+        ])
+        self.last = self.forward(obs)
+        return self.last * self.action_scale + self.default
+
+
+class RoughG1(RlGymG1):
+    """g1-rlgym trained on in MuJoCo over rough and sloped ground (training/g1train): the same
+    network, observations, actions and servos, other weights."""
+
+    name = "g1-rough"
+    weights = "g1_rough.npz"
+
+
+# g1-arms' arm joints and their pose while walking (libcvc's g1_walk_policy::arm_joints() and
+# arm_pose()): each arm's shoulder pitch and roll and elbow, hanging a little out from the body,
+# the elbow 25 degrees from straight.
+ARM_JOINTS = [f"{s}_{j}_joint" for s in ("left", "right")
+              for j in ("shoulder_pitch", "shoulder_roll", "elbow")]
+ARM_POSE = [0.0, 0.1, 1.15, 0.0, -0.1, 1.15]
+
+
+class ArmsG1(RlGymG1):
+    """g1-rough trained on to swing its arms as it walks, each against its own leg: the same
+    observations with each arm joint's angle less ARM_POSE, speed x 0.05 and last action after
+    them, and six more actions (x 0.25 plus ARM_POSE)."""
+
+    name = "g1-arms"
+    weights = "g1_arms.npz"
+    joints = LEG_JOINTS + ARM_JOINTS
+
+    def servo(self) -> Servo:
+        s = super().servo()
+        for j, p in zip(ARM_JOINTS, ARM_POSE):
+            s.pose[G1_JOINTS.index(j)] = p
+        return s
+
+    def act(self, s: State, cmd: np.ndarray) -> np.ndarray:
+        ph = 2 * np.pi * ((s.t % self.period) / self.period)
+        legs, arms = self.idx[:12], self.idx[12:]
+        obs = np.concatenate([
+            s.ang_vel_b * 0.25, s.gravity_b, cmd * (2.0, 2.0, 0.25),
+            s.q[legs] - self.default[:12], s.dq[legs] * 0.05, self.last[:12],
+            (np.sin(ph), np.cos(ph)),
+            s.q[arms] - self.default[12:], s.dq[arms] * 0.05, self.last[12:],
         ])
         self.last = self.forward(obs)
         return self.last * self.action_scale + self.default
@@ -274,7 +325,8 @@ class PlaygroundG1(Policy):
         return self.last * self.action_scale + self.default
 
 
-POLICIES: dict[str, type[Policy]] = {p.name: p for p in (RlGymG1, RlLabG1, PlaygroundG1)}
+POLICIES: dict[str, type[Policy]] = {p.name: p for p in (RlGymG1, RoughG1, ArmsG1, RlLabG1,
+                                                         PlaygroundG1)}
 DEFAULT_POLICY = "g1-rlgym"
 
 

@@ -43,13 +43,21 @@ class Policies(unittest.TestCase):
     def test_bundle(self):
         self.assertEqual(set(POLICY_NAMES), set(L.POLICIES))
         self.assertEqual(DEFAULT_POLICY, L.DEFAULT_POLICY)
-        for f in ("g1_rlgym.npz", "g1_rllab.npz", "g1_playground.npz"):
+        # g1_getup.npz is for libcvc's g1_getup_policy; mjchar ships it but does not run it.
+        for f in ("g1_rlgym.npz", "g1_rough.npz", "g1_arms.npz", "g1_getup.npz", "g1_rllab.npz",
+                  "g1_playground.npz"):
             with np.load(L.POLICY_DIR / f, allow_pickle=False) as z:
                 self.assertTrue(all(z[k].dtype == np.float32 for k in z.files), f)
 
     def test_shapes(self):
         p = L.make_policy("g1-rlgym")
         self.assertEqual(p.wi.shape, (47, 256))
+        p = L.make_policy("g1-rough")
+        self.assertEqual(p.wi.shape, (47, 256))
+        self.assertFalse(np.array_equal(p.wi, L.make_policy("g1-rlgym").wi))
+        p = L.make_policy("g1-arms")
+        self.assertEqual(p.wi.shape, (65, 256))
+        self.assertEqual(len(p.idx), 18)
         p = L.make_policy("g1-rllab")
         self.assertEqual(p.mlp[0][0].shape, (480, 512))
         self.assertEqual(sorted(p.idx), list(range(29)))

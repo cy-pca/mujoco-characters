@@ -1,0 +1,2 @@
+{"iteration": 350, "change": "reward body_contact -1.0 added (pelvis, torso, knees, hip roll links on the ground); the run had settled kneeling upright"}
+{"iteration": 700, "change": "reward legs_straight +2.0 (torso upright: exp(-|legs - stand pose|^2 / 2)) and v_xy -0.5 added; the run had settled squatting and shuffling about at ~0.6 m"}
