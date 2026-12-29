@@ -1,0 +1,58 @@
+schema_version: 1
+recipe:
+  name: mujoco-characters-g1-checkpoints
+  # The day the three runs finished training (2026-12-27).
+  upstream_version: "2026.12.27"
+  cvc_revision: 1
+  maintainer: "CyberPC Angel"
+  maintainer_email: "info@cvcpkg.org"
+  maintainer_url: "https://cyberpcangel.com"
+  homepage: https://github.com/cy-pca/mujoco-characters/tree/main/training
+  # The rough-ground network was trained on from unitree_rl_gym's G1 weights (BSD-3-Clause), and
+  # the arm-swing one from the rough-ground one.
+  license: "MIT AND BSD-3-Clause"
+  tags: [robotics, simulation, mujoco, reinforcement-learning, pytorch, data]
+  description: >-
+    The training checkpoints behind mujoco-characters' trained Unitree G1 networks: rough-v1
+    iteration 1200 (walking on rough and sloped ground, g1_rough.npz), arms-v1 iteration 350
+    (the same with natural arm swing, g1_arms.npz) and getup-v1 iteration 1700 (getting up after
+    a fall, g1_getup.npz, which libcvc runs). Each is a PyTorch file holding the actor, the
+    privileged critic and the Adam optimizer's state, which `python -m g1train.train --resume`
+    takes to train on from where the run was picked. Each run's settings and the evaluations
+    that picked the checkpoint come with it, in
+    share/mujoco-characters-g1-checkpoints/<run>/, with a SHA256SUMS over every file.
+
+# The checkpoints are not in the repository. `python -m g1train.checkpoints stage` (training/)
+# copies them from the run folders into an install tree, checking each against the sha256 that
+# training/g1train/checkpoints.py pins, and the bundle is packed from that tree with
+# `cvcpkg pack recipes/mujoco-characters-g1-checkpoints --from-prefix <tree> --platform any`.
+source:
+  type: none
+
+patches: []
+
+# Data only, so installing it pulls in no Python stack. Loading a checkpoint needs PyTorch (any
+# build: torch-cp311-cuda, or a CPU one), and training on from one needs training/'s own
+# dependencies too (MuJoCo Warp, from PyPI, on a CUDA GPU); training/README.md lists them.
+depends:
+  build: []
+  runtime: []
+  host_tools: []
+
+build:
+  build_type_independent: true
+  matrix:
+    - platform: any
+      script: build.sh
+
+package:
+  files:
+    - share/mujoco-characters-g1-checkpoints/rough-v1/ckpt_1200.pt
+    - share/mujoco-characters-g1-checkpoints/arms-v1/ckpt_350.pt
+    - share/mujoco-characters-g1-checkpoints/getup-v1/ckpt_1700.pt
+    - share/mujoco-characters-g1-checkpoints/*/config.json
+    - share/mujoco-characters-g1-checkpoints/*/picks.csv
+    - share/mujoco-characters-g1-checkpoints/SHA256SUMS
+    - share/mujoco-characters-g1-checkpoints/README.md
+    - share/mujoco-characters-g1-checkpoints/LICENSE
+    - share/mujoco-characters-g1-checkpoints/LICENSE.unitree_rl_gym

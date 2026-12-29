@@ -99,7 +99,8 @@ ones, so the two report on the same ground.
 `runs/<name>/` keeps each shipped run's settings (`config.json`, and `config-resume-<ckpt>.json`
 for each resume), `log.csv` (the plotted columns of each iteration), `curves.png`, and
 `restarts.jsonl` / `changes.jsonl` where it was resumed or its rewards changed (dashed lines on
-the curves). The checkpoints are not in the repository. All three ran on one RTX 4070 Laptop
+the curves). The checkpoints are not in the repository: the picked ones are a cvcpkg package
+(see [The checkpoints](#the-checkpoints)). All three ran on one RTX 4070 Laptop
 (8 GB) under Windows 11, on MuJoCo Warp 4.0.0 and torch 2.8.0 (CUDA 12.8).
 
 - **rough-v1** (`g1_rough.npz`): 4096 worlds, 1500 iterations in 6.0 h, from unitree_rl_gym's
@@ -128,3 +129,31 @@ the curves). The checkpoints are not in the repository. All three ran on one RTX
   0.3 and 0.1 (`g1train.getup_eval`, `picks.csv`); iteration 1700 got up after 24, 24, 24 and 20
   of them, in 4.3, 3.8, 5.0 and 6.9 s on average, and is shipped. In libcvc it gets up after
   each of `GetsUpAfterAFall`'s 8 shoves.
+
+## The checkpoints
+
+The three shipped iterations' checkpoints (`ckpt_<it>.pt`: the actor, the critic and the
+optimizer's state, which `--resume` takes) are the cvcpkg data package
+`mujoco-characters-g1-checkpoints` (`../recipes/mujoco-characters-g1-checkpoints/`), 9.5 MB:
+rough-v1's 1200, arms-v1's 350 and getup-v1's 1700, each with its run's files from
+`runs/<run>/` except the curves and `log.csv`, and a SHA256SUMS. `g1train/checkpoints.py` pins
+their sha256s, stages them from the run folders and checks a copy:
+
+```bash
+cvcpkg install mujoco-characters-g1-checkpoints --prefix ckpts
+# Every sha256, and each checkpoint's actor against src/mjchar/policies/g1_<name>.npz (torch):
+python -m g1train.checkpoints verify ckpts
+# Train on from one (--iters is how many more iterations to run):
+python -m g1train.train --run runs/rough-v1-on --envs 4096 --iters 100 \
+    --resume ckpts/share/mujoco-characters-g1-checkpoints/rough-v1/ckpt_1200.pt
+
+# Making the package, from the run folders (a checkpoint that is not the pinned one is refused):
+python -m g1train.checkpoints stage --runs runs --prefix stage
+cvcpkg pack ../recipes/mujoco-characters-g1-checkpoints --from-prefix stage --platform any \
+    --local --output-dir dist
+```
+
+The recipe builds nothing (`source: type: none`): `pack --from-prefix` packs the staged tree as
+it is. The package's own README, `share/mujoco-characters-g1-checkpoints/README.md`, tells what
+each file holds and how to train on from each checkpoint. `tests/test_training.py` checks an
+installed copy too when `MJCHAR_G1_CHECKPOINTS` names its prefix and torch is installed.
