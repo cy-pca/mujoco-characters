@@ -24,6 +24,9 @@ The others were trained in this repository by `training/` (see
 | `g1_arms.npz` | `arms-v1`, iteration 350, from `g1_rough.npz` (sha256 `a0e98b32…de662`) | the same, with 18 inputs and 6 outputs more for the arms |
 | `g1_getup.npz` | `getup-v1`, iteration 1700 (sha256 `3f7b2e9b…0a0a7`) | gets up after a fall, from scratch; for libcvc's `g1_getup_policy` (mjchar does not run it) |
 
+The checkpoints they were exported from (the actor with its critic and optimizer state, to train
+on from) are the cvcpkg package `mujoco-characters-g1-checkpoints` (`training/README.md`).
+
 Copyright notices: unitree_rl_gym, Copyright (c) 2016-2023 HangZhou YuShu
 TECHNOLOGY CO.,LTD. ("Unitree Robotics"); unitree_rl_lab, Unitree Robotics
 (its licence file carries the Isaac Lab Project Developers' Apache header);
